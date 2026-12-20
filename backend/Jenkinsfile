@@ -7,8 +7,8 @@ pipeline {
 
     environment {
         IMAGE_NAME = 'java-devops-website'
-        DOCKERHUB_USER = 'YOUR_DOCKERHUB_USERNAME'
-        NEXUS_URL = 'http://YOUR_NEXUS_PRIVATE_IP:8081'
+        DOCKERHUB_USER = 'suramvishnu333'
+        NEXUS_URL = 'http://172.31.33.214:8081'
         NEXUS_REPOSITORY = 'maven-releases'
     }
 
@@ -21,17 +21,21 @@ pipeline {
 
         stage('Build') {
             steps {
-                sh 'mvn clean package'
-                sh 'test -f target/ROOT.war'
+                dir('backend') {
+                    sh 'mvn clean package'
+                    sh 'test -f target/ROOT.war'
+                }
             }
         }
 
         stage('CQA') {
             steps {
-                withSonarQubeEnv('mysonar') {
-                    sh '''
-                      mvn sonar:sonar                         -Dsonar.projectKey=java-devops-website
-                    '''
+                dir('backend') {
+                    withSonarQubeEnv('mysonar') {
+                        sh '''
+                            mvn sonar:sonar -Dsonar.projectKey=java-webapp
+                        '''
+                    }
                 }
             }
         }
@@ -46,20 +50,29 @@ pipeline {
 
         stage('Artifact') {
             steps {
-                echo 'TODO: Configure Nexus Artifact Uploader with your Nexus URL, repository and Jenkins credential ID.'
-                archiveArtifacts artifacts: 'target/ROOT.war', fingerprint: true
+                dir('backend') {
+                    archiveArtifacts artifacts: 'target/ROOT.war', fingerprint: true
+                }
             }
         }
 
         stage('Images') {
             steps {
-                sh 'docker build -t ${DOCKERHUB_USER}/${IMAGE_NAME}:latest -f Docker-app/Dockerfile .'
+                dir('backend') {
+                    sh '''
+                        docker build -t ${DOCKERHUB_USER}/${IMAGE_NAME}:latest \
+                        -f Docker-app/Dockerfile .
+                    '''
+                }
             }
         }
 
         stage('ScanImages') {
             steps {
-                sh 'trivy image --exit-code 0 --severity HIGH,CRITICAL ${DOCKERHUB_USER}/${IMAGE_NAME}:latest'
+                sh '''
+                    trivy image --exit-code 0 --severity HIGH,CRITICAL \
+                    ${DOCKERHUB_USER}/${IMAGE_NAME}:latest
+                '''
             }
         }
 
@@ -73,10 +86,13 @@ pipeline {
 
         stage('Deploy') {
             steps {
-                sh '''
-                  export DOCKERHUB_USER=${DOCKERHUB_USER}
-                  docker stack deploy --with-registry-auth -c compose.yml myapp
-                '''
+                dir('backend') {
+                    sh '''
+                        export DOCKERHUB_USER=${DOCKERHUB_USER}
+                        docker stack deploy --with-registry-auth \
+                        -c compose.yml java-website
+                    '''
+                }
             }
         }
     }
@@ -85,6 +101,7 @@ pipeline {
         success {
             echo 'Java DevOps website pipeline completed successfully.'
         }
+
         failure {
             echo 'Pipeline failed. Check the failed stage logs.'
         }
