@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <title>NovaStack | Java DevOps Platform</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">N</span><span>Nova<span class="brand-light">Stack</span></span></a>
+    <nav><a href="#platform">Platform</a><a href="#pipeline">CI/CD</a><a href="#about">About</a></nav>
+    <a class="top-cta" href="#pipeline">Explore project <span>↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> JAVA • DOCKER • JENKINS • SWARM</div>
+        <h1>Build. Ship.<br><span>Scale with confidence.</span></h1>
+        <p class="lead">A modern Java web application delivered through an automated CI/CD pipeline. From source code to container deployment, every step is connected.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#platform">Explore platform <span>→</span></a>
+          <a class="button button-ghost" href="#pipeline">View pipeline</a>
+        </div>
+        <div class="trust-row"><span class="avatar-stack"><i>J</i><i>D</i><i>M</i></span><span>Powered by Java, Maven & Docker</span></div>
+      </div>
+      <div class="visual">
+        <div class="orb"></div>
+        <div class="terminal">
+          <div class="terminal-head"><div class="traffic"><i></i><i></i><i></i></div><span>deployment-status</span><span class="terminal-live">● LIVE</span></div>
+          <div class="terminal-body">
+            <div class="term-line"><b>$</b> mvn clean package</div>
+            <div class="term-success">✓ BUILD SUCCESS</div>
+            <div class="term-line"><b>$</b> docker build -t novastack .</div>
+            <div class="term-success">✓ IMAGE CREATED</div>
+            <div class="term-line"><b>$</b> docker stack deploy -c compose.yml app</div>
+            <div class="term-success">✓ SERVICE DEPLOYED</div>
+            <div class="terminal-divider"></div>
+            <div class="deploy-row"><span>Application</span><strong><i class="status-dot"></i> Running</strong></div>
+            <div class="deploy-row"><span>Platform</span><strong>Docker Swarm</strong></div>
+            <div class="deploy-row"><span>Build tool</span><strong>Apache Maven</strong></div>
+          </div>
+        </div>
+        <div class="floating-card"><span class="float-icon">✓</span><div><strong>Deployment ready</strong><small>CI/CD workflow configured</small></div></div>
+      </div>
+    </section>
+
+    <section class="metrics" id="platform">
+      <div><strong>01</strong><span>Java application</span></div>
+      <div><strong>02</strong><span>Containerized with Docker</span></div>
+      <div><strong>03</strong><span>Automated by Jenkins</span></div>
+      <div><strong>04</strong><span>Deployed on Swarm</span></div>
+    </section>
+
+    <section class="section" id="pipeline">
+      <div class="section-heading"><div class="eyebrow">DELIVERY WORKFLOW</div><h2>One pipeline. <span>Every stage.</span></h2><p>Follow the journey from a code commit to a running application.</p></div>
+      <div class="pipeline-grid">
+        <article class="stage-card"><b>01</b><div class="stage-icon purple">⌘</div><h3>Code</h3><p>Pull source from GitHub.</p></article>
+        <article class="stage-card"><b>02</b><div class="stage-icon blue">⚙</div><h3>Build</h3><p>Package the Java WAR with Maven.</p></article>
+        <article class="stage-card"><b>03</b><div class="stage-icon cyan">⌕</div><h3>Code quality</h3><p>Analyze source with SonarQube.</p></article>
+        <article class="stage-card"><b>04</b><div class="stage-icon green">✓</div><h3>Quality gate</h3><p>Validate quality before release.</p></article>
+        <article class="stage-card"><b>05</b><div class="stage-icon orange">▣</div><h3>Artifact</h3><p>Publish the WAR to Nexus.</p></article>
+        <article class="stage-card"><b>06</b><div class="stage-icon purple">◈</div><h3>Images</h3><p>Build the application image.</p></article>
+        <article class="stage-card"><b>07</b><div class="stage-icon red">⌁</div><h3>Image scan</h3><p>Scan the image with Trivy.</p></article>
+        <article class="stage-card"><b>08</b><div class="stage-icon blue">⇧</div><h3>Registry</h3><p>Push the image to Docker Hub.</p></article>
+        <article class="stage-card"><b>09</b><div class="stage-icon green">🚀</div><h3>Deploy</h3><p>Release the service to Docker Swarm.</p></article>
+      </div>
+    </section>
+
+    <section class="banner" id="about"><div><div class="eyebrow">BUILT FOR LEARNING BY DOING</div><h2>From your first commit<br>to your live deployment.</h2><p>This sample project demonstrates a practical Java + DevOps delivery workflow.</p></div><a class="button button-primary" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Back to top ↑</a></section>
+  </main>
+  <footer><a class="brand" href="#"><span class="brand-mark">N</span><span>Nova<span class="brand-light">Stack</span></span></a><span>Java DevOps Learning Project</span><span>Built with a CI/CD mindset.</span></footer>
+  <script src="js/app.js"></script>
+</body>
+</html>

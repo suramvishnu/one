@@ -1,0 +1,92 @@
+pipeline {
+    agent { label 'prod' }
+
+    tools {
+        maven 'mymaven'
+    }
+
+    environment {
+        IMAGE_NAME = 'java-devops-website'
+        DOCKERHUB_USER = 'YOUR_DOCKERHUB_USERNAME'
+        NEXUS_URL = 'http://YOUR_NEXUS_PRIVATE_IP:8081'
+        NEXUS_REPOSITORY = 'maven-releases'
+    }
+
+    stages {
+        stage('Code') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh 'mvn clean package'
+                sh 'test -f target/ROOT.war'
+            }
+        }
+
+        stage('CQA') {
+            steps {
+                withSonarQubeEnv('mysonar') {
+                    sh '''
+                      mvn sonar:sonar                         -Dsonar.projectKey=java-devops-website
+                    '''
+                }
+            }
+        }
+
+        stage('QualityGates') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
+        stage('Artifact') {
+            steps {
+                echo 'TODO: Configure Nexus Artifact Uploader with your Nexus URL, repository and Jenkins credential ID.'
+                archiveArtifacts artifacts: 'target/ROOT.war', fingerprint: true
+            }
+        }
+
+        stage('Images') {
+            steps {
+                sh 'docker build -t ${DOCKERHUB_USER}/${IMAGE_NAME}:latest -f Docker-app/Dockerfile .'
+            }
+        }
+
+        stage('ScanImages') {
+            steps {
+                sh 'trivy image --exit-code 0 --severity HIGH,CRITICAL ${DOCKERHUB_USER}/${IMAGE_NAME}:latest'
+            }
+        }
+
+        stage('Registry') {
+            steps {
+                withDockerRegistry([credentialsId: 'dockerhub', url: '']) {
+                    sh 'docker push ${DOCKERHUB_USER}/${IMAGE_NAME}:latest'
+                }
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                sh '''
+                  export DOCKERHUB_USER=${DOCKERHUB_USER}
+                  docker stack deploy --with-registry-auth -c compose.yml myapp
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Java DevOps website pipeline completed successfully.'
+        }
+        failure {
+            echo 'Pipeline failed. Check the failed stage logs.'
+        }
+    }
+}
